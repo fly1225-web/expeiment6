@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>矩阵变换：伸缩与旋转 | 线性变换几何演示</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f0f2f5 0%, #e2e8f0 100%);
+            font-family: 'Segoe UI', 'Roboto', 'Noto Sans', '思源黑体', system-ui, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 24px;
+        }
+
+        .demo-container {
+            max-width: 1300px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 56px;
+            box-shadow: 0 25px 45px rgba(0, 0, 0, 0.12);
+            backdrop-filter: blur(2px);
+            padding: 24px 28px 32px;
+            transition: all 0.2s;
+            border: 1px solid #ffffffcc;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1f4870, #2d7a6e);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-align: center;
+            margin-bottom: 8px;
+            letter-spacing: -0.3px;
+        }
+
+        .sub {
+            text-align: center;
+            color: #4a627a;
+            font-weight: 500;
+            border-bottom: 1px solid #cbd5e1;
+            display: inline-block;
+            width: auto;
+            margin: 0 auto 20px;
+            padding-bottom: 6px;
+        }
+
+        .flex-main {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+            justify-content: center;
+        }
+
+        .canvas-area {
+            flex: 2;
+            min-width: 460px;
+            background: #fffef7;
+            border-radius: 36px;
+            padding: 16px;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, 0.08);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #fefaf0;
+            border-radius: 28px;
+            box-shadow: inset 0 0 0 1px #f0e4d0, 0 2px 6px rgba(0,0,0,0.05);
+            cursor: crosshair;
+        }
+
+        .control-panel {
+            flex: 1.2;
+            min-width: 280px;
+            background: #ffffffea;
+            border-radius: 40px;
+            padding: 24px 22px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+        }
+
+        .slider-group {
+            margin-bottom: 28px;
+        }
+
+        .param-label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 700;
+            color: #2c5a6e;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 5px;
+            -webkit-appearance: none;
+            background: #cbdbe6;
+            border-radius: 5px;
+            outline: none;
+        }
+
+        input[type="range"]:focus {
+            outline: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 18px;
+            height: 18px;
+            background: #3f8a7c;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            border: 2px solid white;
+        }
+
+        .value-display {
+            background: #eef3f0;
+            padding: 6px 12px;
+            border-radius: 28px;
+            font-family: monospace;
+            font-weight: 700;
+            font-size: 0.9rem;
+            text-align: center;
+            margin-top: 8px;
+            color: #2c6e5c;
+        }
+
+        .matrix-card {
+            background: #eef2f7;
+            border-radius: 32px;
+            padding: 14px 16px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .matrix-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #5f7f9c;
+        }
+
+        .matrix-values {
+            font-size: 1.5rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: #c2472a;
+            margin: 6px 0;
+        }
+
+        .order-switch {
+            background: #e9f0f5;
+            border-radius: 40px;
+            padding: 8px 16px;
+            margin: 16px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .order-switch button {
+            background: #cbdde6;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 32px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.1s;
+            color: #2c4f5e;
+        }
+
+        .order-switch button.active {
+            background: #3f8a7c;
+            color: white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+
+        .reset-btn {
+            background: #5d7b8c;
+            width: 100%;
+            border: none;
+            padding: 10px;
+            border-radius: 40px;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            margin-top: 8px;
+            transition: 0.08s linear;
+        }
+        .reset-btn:active {
+            transform: translateY(2px);
+        }
+
+        .legend {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 18px;
+            color: #6d8a9e;
+            background: #f3f7fa;
+            border-radius: 28px;
+            padding: 8px;
+        }
+
+        @media (max-width: 800px) {
+            .canvas-area { min-width: 320px; }
+            .matrix-values { font-size: 1.1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="demo-container">
+    <h1>🔢 矩阵变换：伸缩 & 旋转</h1>
+    <div style="text-align: center; margin-bottom: 4px;">
+        <span class="sub">线性变换可视化 | 基向量 i, j 变换 | 观察矩阵作用几何意义</span>
+    </div>
+
+    <div class="flex-main">
+        <!-- canvas 绘图区 -->
+        <div class="canvas-area">
+            <canvas id="transformCanvas" width="700" height="700" style="width:100%; height:auto; max-width:700px; aspect-ratio:1/1"></canvas>
+            <div class="legend">
+                🟦 蓝色区域：变换后形状 &nbsp;|&nbsp; ⚪ 灰色虚线：原始形状 &nbsp;|&nbsp;
+                🔴🟢 彩色箭头：变换后的基向量 (i', j') &nbsp;|&nbsp; 灰色箭头：原始基向量
+            </div>
+        </div>
+
+        <!-- 右侧控制区 -->
+        <div class="control-panel">
+            <div class="slider-group">
+                <div class="param-label">📏 伸缩因子 Sx (x轴缩放) <span id="sxVal">1.00</span></div>
+                <input type="range" id="sxSlider" min="-2" max="2" step="0.01" value="1">
+                <div class="value-display">沿X轴伸缩 (负值可翻转)</div>
+            </div>
+
+            <div class="slider-group">
+                <div class="param-label">📏 伸缩因子 Sy (y轴缩放) <span id="syVal">1.00</span></div>
+                <input type="range" id="sySlider" min="-2" max="2" step="0.01" value="1">
+                <div class="value-display">沿Y轴伸缩 (负值可翻转)</div>
+            </div>
+
+            <div class="slider-group">
+                <div class="param-label">🔄 旋转角度 θ <span id="angleVal">0.0</span>°</div>
+                <input type="range" id="angleSlider" min="-180" max="180" step="1" value="0">
+                <div class="value-display">逆时针旋转 (角度°)</div>
+            </div>
+
+            <div class="order-switch">
+                <span style="font-weight:600;">✳️ 变换顺序</span>
+                <div style="display: flex; gap: 8px;">
+                    <button id="orderSRBtn" class="active">先缩放 ➜ 后旋转</button>
+                    <button id="orderRSBtn">先旋转 ➜ 后缩放</button>
+                </div>
+            </div>
+
+            <div class="matrix-card">
+                <div class="matrix-title">当前复合变换矩阵 M =</div>
+                <div class="matrix-values" id="matrixDisplay">[ 1.00 &nbsp;&nbsp;0.00 ]<br>[ 0.00 &nbsp;&nbsp;1.00 ]</div>
+                <div style="font-size:0.7rem;">矩阵列向量 = 新基向量 (i', j')</div>
+            </div>
+
+            <button id="resetBtn" class="reset-btn">⟳ 重置变换 (sx=1, sy=1, 角度=0)</button>
+            <div class="legend" style="margin-top: 16px;">
+                💡 几何意义：矩阵把原始图形和基向量映射为新位置。<br>
+                伸缩改变形状长度，旋转改变方向。顺序不同 → 最终矩阵不同。
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // ------ 获取 canvas 元素 ------
+        const canvas = document.getElementById('transformCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 固定画布尺寸 (700x700)
+        const width = 700, height = 700;
+        canvas.width = width;
+        canvas.height = height;
+        
+        // 世界坐标系范围： x ∈ [-3.2, 3.2] , y ∈ [-3.2, 3.2] 保持正方形比例
+        const xMin = -3.2, xMax = 3.2;
+        const yMin = -3.2, yMax = 3.2;
+        
+        // 映射函数: 世界坐标 -> 像素坐标
+        function toPixelX(x) {
+            return ((x - xMin) / (xMax - xMin)) * width;
+        }
+        function toPixelY(y) {
+            return height - ((y - yMin) / (yMax - yMin)) * height;
+        }
+        
+        // ----- 定义原始形状 (基于矩形 + 对角线，易于观察伸缩旋转) -----
+        // 多边形顶点 (矩形 范围[-1.2, 1.2] x [-1.2, 1.2] 使图形显著且在坐标系中央)
+        const rectSize = 1.2;
+        const shapeVertices = [
+            {x: -rectSize, y: -rectSize}, // 左下
+            {x:  rectSize, y: -rectSize}, // 右下
+            {x:  rectSize, y:  rectSize}, // 右上
+            {x: -rectSize, y:  rectSize}  // 左上
+        ];
+        // 对角线及辅助线 (增强视觉效果)
+        const extraLines = [
+            [{x: -rectSize, y: -rectSize}, {x: rectSize, y: rectSize}],  // 主对角线
+            [{x: -rectSize, y:  rectSize}, {x: rectSize, y: -rectSize}]   // 副对角线
+        ];
+        // 为了展示内部十字线，再加两条中线(可选)
+        const midLines = [
+            [{x: -rectSize, y: 0}, {x: rectSize, y: 0}],
+            [{x: 0, y: -rectSize}, {x: 0, y: rectSize}]
+        ];
+        
+        // 原始形状顶点和线段的集合 (用于绘制)
+        function drawShape(ctx, points, closePath, fillStyle, strokeStyle, lineWidth = 2, isDashed = false) {
+            if (!points || points.length < 2) return;
+            ctx.beginPath();
+            ctx.moveTo(points[0].x, points[0].y);
+            for (let i = 1; i < points.length; i++) {
+                ctx.lineTo(points[i].x, points[i].y);
+            }
+            if (closePath) ctx.closePath();
+            if (fillStyle) {
+                ctx.fillStyle = fillStyle;
+                ctx.fill();
+            }
+            if (strokeStyle) {
+                ctx.strokeStyle = strokeStyle;
+                ctx.lineWidth = lineWidth;
+                if (isDashed) ctx.setLineDash([6, 8]);
+                else ctx.setLineDash([]);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+        }
+        
+        function drawLineSegments(ctx, segments, strokeStyle, lineWidth = 1.5, isDashed = false) {
+            if (!segments) return;
+            ctx.save();
+            if (isDashed) ctx.setLineDash([5, 6]);
+            else ctx.setLineDash([]);
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = lineWidth;
+            for (let seg of segments) {
+                ctx.beginPath();
+                ctx.moveTo(seg[0].x, seg[0].y);
+                ctx.lineTo(seg[1].x, seg[1].y);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            ctx.restore();
+        }
+        
+        // ----- 矩阵运算与变换 -----
+        // 根据当前参数和顺序构建 2x2 矩阵
+        let currentMatrix = { a: 1, b: 0, c: 0, d: 1 }; // a b / c d
+        
+        // 获取缩放矩阵 S = [[sx, 0], [0, sy]]
+        // 旋转矩阵 R = [[cosθ, -sinθ], [sinθ, cosθ]]
+        function buildMatrix(sx, sy, angleDeg, order) {
+            const rad = angleDeg * Math.PI / 180;
+            const cos = Math.cos(rad);
+            const sin = Math.sin(rad);
+            const S = { a: sx, b: 0, c: 0, d: sy };
+            const R = { a: cos, b: -sin, c: sin, d: cos };
+            
+            // 矩阵乘法 M = A * B  (A 左乘 B)
+            function multiply(A, B) {
+                return {
+                    a: A.a * B.a + A.b * B.c,
+                    b: A.a * B.b + A.b * B.d,
+                    c: A.c * B.a + A.d * B.c,
+                    d: A.c * B.b + A.d * B.d
+                };
+            }
+            // order === "SR" : 先缩放后旋转 => M = R * S
+            // order === "RS" : 先旋转后缩放 => M = S * R
+            if (order === "SR") {
+                return multiply(R, S);
+            } else {
+                return multiply(S, R);
+            }
+        }
+        
+        // 对点应用矩阵变换
+        function applyMatrix(p, mat) {
+            const x = p.x;
+            const y = p.y;
+            return {
+                x: mat.a * x + mat.b * y,
+                y: mat.c * x + mat.d * y
+            };
+        }
+        
+        // 更新所有UI并重绘
+        let sx = 1.0, sy = 1.0, angleDeg = 0.0;
+        let order = "SR";   // "SR" 或 "RS"
+        
+        // DOM 元素绑定
+        const sxSlider = document.getElementById('sxSlider');
+        const sySlider = document.getElementById('sySlider');
+        const angleSlider = document.getElementById('angleSlider');
+        const sxVal = document.getElementById('sxVal');
+        const syVal = document.getElementById('syVal');
+        const angleVal = document.getElementById('angleVal');
+        const orderSRBtn = document.getElementById('orderSRBtn');
+        const orderRSBtn = document.getElementById('orderRSBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const matrixDisplaySpan = document.getElementById('matrixDisplay');
+        
+        // 辅助更新矩阵显示
+        function updateMatrixDisplay(mat) {
+            matrixDisplaySpan.innerHTML = `[ ${mat.a.toFixed(3)} &nbsp;&nbsp;${mat.b.toFixed(3)} ]<br>[ ${mat.c.toFixed(3)} &nbsp;&nbsp;${mat.d.toFixed(3)} ]`;
+        }
+        
+        // 核心绘图函数: 基于当前 currentMatrix 和原始形状绘制所有元素
+        function render() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // 1. 绘制坐标网格和轴 (灰色基调)
+            drawGridAndAxes();
+            
+            // 2. 变换原始形状 (顶点、额外线段、中线)
+            // 变换shapeVertices 得到新多边形点集
+            const transformedVertices = shapeVertices.map(v => applyMatrix(v, currentMatrix));
+            // 变换 extraLines 和 midLines
+            const transformedExtraLines = extraLines.map(line => line.map(p => applyMatrix(p, currentMatrix)));
+            const transformedMidLines = midLines.map(line => line.map(p => applyMatrix(p, currentMatrix)));
+            
+            // 将世界坐标点转为 canvas 像素坐标用于绘制
+            function toCanvasCoords(p) {
+                return { x: toPixelX(p.x), y: toPixelY(p.y) };
+            }
+            
+            // 绘制原始形状 (灰色虚线轮廓 + 半透明填充)
+            const origPixelPoints = shapeVertices.map(toCanvasCoords);
+            drawShape(ctx, origPixelPoints, true, "rgba(160, 160, 180, 0.08)", "#9aaebf", 1.8, true);
+            // 原始对角线和中线虚线
+            const origExtraLinesPx = extraLines.map(line => line.map(toCanvasCoords));
+            const origMidLinesPx = midLines.map(line => line.map(toCanvasCoords));
+            drawLineSegments(ctx, origExtraLinesPx, "#b8c7dd", 1.2, true);
+            drawLineSegments(ctx, origMidLinesPx, "#b8c7dd", 1.2, true);
+            
+            // 绘制变换后的形状 (蓝色调填充 + 实线)
+            const transPixelPoly = transformedVertices.map(toCanvasCoords);
+            drawShape(ctx, transPixelPoly, true, "rgba(50, 150, 210, 0.25)", "#2f7d9c", 2.5, false);
+            // 变换后的对角线、中线
+            const transExtraLinesPx = transformedExtraLines.map(line => line.map(toCanvasCoords));
+            const transMidLinesPx = transformedMidLines.map(line => line.map(toCanvasCoords));
+            drawLineSegments(ctx, transExtraLinesPx, "#e67e3a", 1.8, false);
+            drawLineSegments(ctx, transMidLinesPx, "#e67e3a", 1.5, false);
+            
+            // 3. 绘制基向量 (原始 i=(1,0) , j=(0,1) 和 变换后的 i', j')
+            const origin = { x: 0, y: 0 };
+            const iVec = { x: 1, y: 0 };
+            const jVec = { x: 0, y: 1 };
+            const transformedI = applyMatrix(iVec, currentMatrix);
+            const transformedJ = applyMatrix(jVec, currentMatrix);
+            
+            // 绘制原始基向量灰色箭头
+            drawArrow(ctx, origin, iVec, "#8899bb", 2, false);
+            drawArrow(ctx, origin, jVec, "#8899bb", 2, false);
+            // 绘制变换后的基向量 (红: i', 绿: j')
+            drawArrow(ctx, origin, transformedI, "#e6593a", 2.5, true);
+            drawArrow(ctx, origin, transformedJ, "#3da06d", 2.5, true);
+            
+            // 额外标注文本 i', j'
+            ctx.font = "bold 15px 'Segoe UI'";
+            ctx.fillStyle = "#c94f2a";
+            let iPos = toCanvasCoords(transformedI);
+            ctx.fillText("i'", iPos.x + 6, iPos.y - 4);
+            ctx.fillStyle = "#2e8b57";
+            let jPos = toCanvasCoords(transformedJ);
+            ctx.fillText("j'", jPos.x + 6, jPos.y - 4);
+            ctx.fillStyle = "#7b8f9e";
+            let origIPos = toCanvasCoords(iVec);
+            ctx.fillText("i", origIPos.x + 6, origIPos.y - 4);
+            let origJPos = toCanvasCoords(jVec);
+            ctx.fillText("j", origJPos.x + 6, origJPos.y - 4);
+            
+            // 标记原点
+            const originPix = toCanvasCoords(origin);
+            ctx.beginPath();
+            ctx.arc(originPix.x, originPix.y, 4, 0, 2*Math.PI);
+            ctx.fillStyle = "#2c5a6e";
+            ctx.fill();
+        }
+        
+        // 绘制箭头 (从 from 到 to ，世界坐标)
+        function drawArrow(ctx, from, to, color, lineWidth, boldHead = false) {
+            const fromPix = toCanvasCoords(from);
+            const toPix = toCanvasCoords(to);
+            const dx = toPix.x - fromPix.x;
+            const dy = toPix.y - fromPix.y;
+            const len = Math.hypot(dx, dy);
+            if (len < 0.01) return;
+            
+            ctx.beginPath();
+            ctx.moveTo(fromPix.x, fromPix.y);
+            ctx.lineTo(toPix.x, toPix.y);
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.stroke();
+            
+            // 箭头三角形
+            let angle = Math.atan2(dy, dx);
+            const arrowSize = boldHead ? 9 : 7;
+            const headX = toPix.x;
+            const headY = toPix.y;
+            const wing1 = { x: headX - arrowSize * Math.cos(angle - Math.PI/6), y: headY - arrowSize * Math.sin(angle - Math.PI/6) };
+            const wing2 = { x: headX - arrowSize * Math.cos(angle + Math.PI/6), y: headY - arrowSize * Math.sin(angle + Math.PI/6) };
+            ctx.beginPath();
+            ctx.moveTo(headX, headY);
+            ctx.lineTo(wing1.x, wing1.y);
+            ctx.lineTo(wing2.x, wing2.y);
+            ctx.fillStyle = color;
+            ctx.fill();
+        }
+        
+        // 绘制网格和坐标轴
+        function drawGridAndAxes() {
+            ctx.save();
+            ctx.strokeStyle = "#cddcec";
+            ctx.lineWidth = 0.8;
+            // 纵向网格线
+            for (let x = -3; x <= 3; x += 0.5) {
+                if (Math.abs(x) < 0.01) continue;
+                const xPix = toPixelX(x);
+                ctx.beginPath();
+                ctx.moveTo(xPix, 0);
+                ctx.lineTo(xPix, height);
+                ctx.stroke();
+            }
+            // 横向网格
+            for (let y = -3; y <= 3; y += 0.5) {
+                if (Math.abs(y) < 0.01) continue;
+                const yPix = toPixelY(y);
+                ctx.beginPath();
+                ctx.moveTo(0, yPix);
+                ctx.lineTo(width, yPix);
+                ctx.stroke();
+            }
+            // 绘制轴 (X轴 Y轴)
+            ctx.beginPath();
+            const zeroY = toPixelY(0);
+            const zeroX = toPixelX(0);
+            ctx.moveTo(0, zeroY);
+            ctx.lineTo(width, zeroY);
+            ctx.moveTo(zeroX, 0);
+            ctx.lineTo(zeroX, height);
+            ctx.strokeStyle = "#6f8faa";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // 轴箭头
+            ctx.beginPath();
+            ctx.moveTo(width-8, zeroY-4);
+            ctx.lineTo(width, zeroY);
+            ctx.lineTo(width-8, zeroY+4);
+            ctx.fillStyle = "#6f8faa";
+            ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(zeroX-4, 8);
+            ctx.lineTo(zeroX, 0);
+            ctx.lineTo(zeroX+4, 8);
+            ctx.fill();
+            
+            // 刻度文字
+            ctx.font = "12px 'Segoe UI'";
+            ctx.fillStyle = "#6c8dad";
+            for (let x = -3; x <= 3; x++) {
+                if (Math.abs(x) < 0.01) continue;
+                const xPix = toPixelX(x);
+                ctx.fillText(x.toString(), xPix-5, zeroY+12);
+            }
+            for (let y = -3; y <= 3; y++) {
+                if (Math.abs(y) < 0.01) continue;
+                const yPix = toPixelY(y);
+                ctx.fillText(y.toString(), zeroX+8, yPix+4);
+            }
+            ctx.fillStyle = "#4f7188";
+            ctx.fillText("x", width-12, zeroY-6);
+            ctx.fillText("y", zeroX+8, 14);
+            ctx.restore();
+        }
+        
+        // 全局刷新: 根据滑块值重构矩阵并重绘
+        function refresh() {
+            sx = parseFloat(sxSlider.value);
+            sy = parseFloat(sySlider.value);
+            angleDeg = parseFloat(angleSlider.value);
+            sxVal.innerText = sx.toFixed(2);
+            syVal.innerText = sy.toFixed(2);
+            angleVal.innerText = angleDeg.toFixed(1);
+            currentMatrix = buildMatrix(sx, sy, angleDeg, order);
+            updateMatrixDisplay(currentMatrix);
+            render();
+        }
+        
+        // 重置所有值为默认
+        function resetAll() {
+            sxSlider.value = '1';
+            sySlider.value = '1';
+            angleSlider.value = '0';
+            order = "SR";
+            orderSRBtn.classList.add('active');
+            orderRSBtn.classList.remove('active');
+            refresh();
+        }
+        
+        // 切换顺序
+        function setOrder(newOrder) {
+            order = newOrder;
+            if (order === "SR") {
+                orderSRBtn.classList.add('active');
+                orderRSBtn.classList.remove('active');
+            } else {
+                orderRSBtn.classList.add('active');
+                orderSRBtn.classList.remove('active');
+            }
+            refresh();
+        }
+        
+        // 事件绑定
+        function bindEvents() {
+            sxSlider.addEventListener('input', () => refresh());
+            sySlider.addEventListener('input', () => refresh());
+            angleSlider.addEventListener('input', () => refresh());
+            orderSRBtn.addEventListener('click', () => setOrder("SR"));
+            orderRSBtn.addEventListener('click', () => setOrder("RS"));
+            resetBtn.addEventListener('click', () => resetAll());
+        }
+        
+        // 辅助: 初始渲染与自适应 (canvas 物理大小固定无需resize)
+        function init() {
+            bindEvents();
+            refresh();
+        }
+        
+        init();
+    })();
+</script>
+</body>
+</html>
